@@ -1,0 +1,13 @@
+llama.cpp/
+models/
+__pycache__/
+*.py[cod]
+*.gguf
+*.log
+.codex-attachments/
+.env
+.env.*
+*.pem
+*.key
+*.token
+*.secret
