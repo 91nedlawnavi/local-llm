@@ -1,0 +1,5 @@
+```python
+"""Least Recently Used (LRU) cache.
+
+Implements a fixed-capacity cache backed by a doubly linked list plus a hash
+map, giving O(1) ``get`` and ``put``. The linked

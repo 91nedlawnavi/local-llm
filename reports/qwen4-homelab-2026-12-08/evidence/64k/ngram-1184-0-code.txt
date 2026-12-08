@@ -1,0 +1,14 @@
+```python
+"""An LRU (Least Recently Used) cache.
+
+The cache is backed by a hash map from keys to nodes, plus a doubly linked
+list that tracks recency. The most recently used entry sits at the head, the
+least recently used at the tail. `get` and `put` are O(1) amortized.
+
+Example:
+    >>> cache = LRUCache[int](capacity=2)
+    >>> cache.put(1, "one")
+    >>> cache.put(2, "two")
+    >>> cache.get(1)
+    'one'
+    >>>

@@ -1,0 +1,32 @@
+```python
+"""An LRU (Least Recently Used) cache implemented with a doubly linked list and a hash map.
+
+Both ``get`` and ``put`` run in O(1) average time.
+"""
+
+from __future__ import annotations
+
+import unittest
+from typing import Generic, Hashable, Iterator, Optional, TypeVar
+
+K = TypeVar("K", bound=Hashable)
+V = TypeVar("V")
+
+
+class _Node(Generic[K, V]):
+    """A single entry in the doubly linked list."""
+
+    __slots__ = ("key", "value", "prev", "next")
+
+    def __init__(self, key: K, value: V) -> None:
+        self.key: K = key
+        self.value: V = value
+        self.prev: Optional["_Node[K, V]"] = None
+        self.next: Optional["_Node[K, V]"] = None
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"_Node(key={self.key!r}, value={self.value!r})"
+
+
+class LRUCache(Generic[K, V]):
+    """A fixed-capacity LRU

@@ -1,0 +1,22 @@
+[Unit]
+Description=Qwen4 35B-A3B Vulkan inference on loopback
+
+[Service]
+Type=exec
+Environment=LD_LIBRARY_PATH=%h/.local/opt/qwen4-llama-197fb06
+ExecStart=%h/.local/opt/qwen4-llama-197fb06/llama-server \
+  -m %h/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Q4_K_M.gguf \
+  -md %h/models/qwen4-35b-a3b-uncensored/mtp-Qwen4-35B-A3B-Q4_0.gguf \
+  --alias qwen4-35b-a3b --host 127.0.0.1 --port 18891 \
+  --cors-origins http://127.0.0.1:18891,http://localhost:18891 --no-cors-credentials \
+  -np 1 -c 65536 -b 1024 -ub 128 -t 6 -tb 8 -ngl all --cpu-moe -ngld all --cpu-moe-draft -fit off \
+  -ot per_layer_token_embd=CPU \
+  --load-mode none --lazy-mode on --no-repack --no-host --no-op-offload --moe-cache-mib 576 --moe-cache-cpu-share 0.90 \
+  -fa on -ctk q4_0 -ctv q4_0 --cache-ram 0 --ctx-checkpoints 2 \
+  --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-ubatch 64 -ctkd q4_0 -ctvd q4_0 \
+  --no-ui -lv 4
+MemoryMax=21G
+MemorySwapMax=0
+
+[Install]
+WantedBy=default.target

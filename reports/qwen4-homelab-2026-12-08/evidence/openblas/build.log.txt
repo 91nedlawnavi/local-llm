@@ -1,0 +1,49 @@
+[0/2] Re-checking globbed directories...
+[1/161] Performing build step for 'vulkan-shaders-gen'
+ninja: no work to do.
+[2/161] Performing install step for 'vulkan-shaders-gen'
+-- Up-to-date: /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/Release/./vulkan-shaders-gen
+[3/161] Completed 'vulkan-shaders-gen'
+[4/161] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[5/161] Building CXX object ggml/src/ggml-blas/CMakeFiles/ggml-blas.dir/ggml-blas.cpp.o
+[6/161] Linking CXX shared library bin/libggml-blas.so.1.2.0
+[7/161] Creating library symlink bin/libggml-blas.so.1 bin/libggml-blas.so
+[8/161] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[9/161] Linking CXX shared library bin/libggml.so.1.2.0
+[10/161] Creating library symlink bin/libggml.so.1 bin/libggml.so
+[11/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_11_cxx.cxx.o
+[12/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o
+[13/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_9_cxx.cxx.o
+[14/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_8_cxx.cxx.o
+[15/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_6_cxx.cxx.o
+[16/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_7_cxx.cxx.o
+[17/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_5_cxx.cxx.o
+[18/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_4_cxx.cxx.o
+[19/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_3_cxx.cxx.o
+[20/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_2_cxx.cxx.o
+[21/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_0_cxx.cxx.o
+[22/161] Building CXX object src/CMakeFiles/llama.dir/llama.cpp.o
+[23/161] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_1_cxx.cxx.o
+[24/161] Building CXX object src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[25/161] Building CXX object src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[26/161] Building CXX object src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[27/161] Building CXX object src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[28/161] Building CXX object src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[29/161] Building CXX object src/CMakeFiles/llama.dir/llama-context.cpp.o
+[30/161] Building CXX object src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[31/161] Building CXX object src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[32/161] Building CXX object src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[33/161] Building CXX object src/CMakeFiles/llama.dir/llama-io.cpp.o
+[34/161] Building CXX object src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[35/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[36/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[37/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
+[38/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[39/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
+[40/161] Building CXX object src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[41/161] Building CXX object src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
+[42/161] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
+[43/161] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[44/161] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[45/161] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+ninja: build stopped: interrupted by user.

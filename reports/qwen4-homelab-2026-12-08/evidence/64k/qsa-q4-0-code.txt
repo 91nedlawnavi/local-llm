@@ -1,0 +1,14 @@
+```python
+"""Least Recently Used (LRU) cache.
+
+Implements an O(1) `get`/`put` cache backed by a doubly linked list plus a
+hash map. The linked list keeps entries ordered from most recently used
+(head) to least recently used (tail); eviction always removes the tail.
+
+Example:
+    >>> cache = LRUCache[int](capacity=2)
+    >>> cache.put(1, "a")
+    >>> cache.put(2, "b")
+    >>> cache.get(1)
+    'a'
+    >>> cache.put(3, "

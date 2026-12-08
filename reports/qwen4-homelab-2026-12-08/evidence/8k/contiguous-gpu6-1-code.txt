@@ -1,0 +1,7 @@
+```python
+"""An LRU (Least Recently Used) cache implemented with a doubly linked list and a hash map.
+
+Both ``get`` and ``put`` run in O(1) average time.
+"""
+
+from __future

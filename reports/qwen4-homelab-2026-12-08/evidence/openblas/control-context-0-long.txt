@@ -1,0 +1,7 @@
+Here is a complete, production-grade Python solution designed to reconcile these inventory records.
+
+### Design Philosophy
+
+Before looking at the code, it is important to understand the logic required for a robust reconciliation system:
+
+1.  **Data Integrity

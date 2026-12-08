@@ -1,0 +1,5 @@
+Here is a complete, production-grade Python solution designed to reconcile these inventory records.
+
+### Design Philosophy
+Before looking at the code, it is important to understand the **reconciliation logic** required for this specific dataset:
+1. 

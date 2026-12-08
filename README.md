@@ -49,6 +49,17 @@ python3 monitor/server.py
 Open <http://127.0.0.1:8790/>, choose a GGUF, and press **Start model**. Once
 it is ready, point any OpenAI-compatible client at `http://127.0.0.1:8791/v1`.
 
+## Qwen4 64K on the RX 6500 XT
+
+The standalone Qwen4-35B-A3B Q4_K_M profile uses a 992 MiB Vulkan expert cache
+(`--moe-cache-cpu-share 0.98`), `--poll 100`, Q4_0 K/V, and a Q4_K_M DFlash2 +
+n-gram (`--spec-ngram-mod-n-max 7`) drafter. On the reference i3-10105F /
+RX 6500 XT 4 GB / 24 GB DDR4 host it reaches 20.7 tok/s on warm code and
+validated a 65,000-token prompt with a 14.85 tok/s cached follow-up (zero swap,
+zero VRAM eviction). The 8K tuning, OpenBLAS and Civo comparison, follow-up
+64K sweep, exact service configuration, and benchmark evidence are in the
+[Qwen4 homelab report](reports/qwen4-homelab-2026-12-08/README.md).
+
 ## Layout
 
 ```

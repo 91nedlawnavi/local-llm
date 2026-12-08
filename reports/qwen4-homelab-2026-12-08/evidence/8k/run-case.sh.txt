@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -eu
+bench_dir=$(cd "$(dirname "$0")" && pwd)
+model_dir=/home/USER/models/qwen4-35b-a3b-uncensored
+name=$1
+binary=$2
+tokens=$3
+workloads=$4
+shift 4
+base=("$binary" -m "$model_dir/Qwen4-35B-A3B-Q4_K_M.gguf"
+      --host 127.0.0.1 --port 18891 -np 1 -c 8192 -b 512 -ub 128 -t 4 -tb 8
+      -ngl all -ot per_layer_token_embd=CPU -fit off -fa on -ctk q8_0 -ctv q8_0
+      --lazy-mode on --no-host --no-repack --no-op-offload --cache-ram 0
+      --ctx-checkpoints 0 --no-ui -lv 4)
+printf '%q ' "${base[@]}" "$@" > "$bench_dir/$name.command"
+printf '\n' >> "$bench_dir/$name.command"
+"${base[@]}" "$@" > "$bench_dir/$name.server.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+trap 'exit 130' INT TERM
+for ((attempt=0; attempt<180; ++attempt)); do
+    if ! kill -0 "$pid" 2>/dev/null; then tail -30 "$bench_dir/$name.server.log"; exit 1; fi
+    if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18891/health >/dev/null 2>&1; then
+        read -ra workload_list <<< "$workloads"
+        python3 "$bench_dir/probe.py" 18891 "$pid" "$name" --tokens "$tokens" --workloads "${workload_list[@]}"
+        exit
+    fi
+    sleep 1
+done
+tail -30 "$bench_dir/$name.server.log"
+exit 1

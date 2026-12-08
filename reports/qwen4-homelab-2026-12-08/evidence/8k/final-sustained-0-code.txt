@@ -1,0 +1,31 @@
+```python
+"""Least Recently Used (LRU) cache.
+
+Implements an O(1) `get`/`put` cache backed by a hash map plus a doubly
+linked list that tracks recency. The most recently used entry lives at the
+head of the list; the least recently used entry lives at the tail and is
+evicted first when the cache exceeds its capacity.
+"""
+
+from __future__ import annotations
+
+import unittest
+from typing import Generic, Hashable, Iterator, Optional, TypeVar
+
+K = TypeVar("K", bound=Hashable)
+V = TypeVar("V")
+
+
+class _Node(Generic[K, V]):
+    """A single doubly linked list entry."""
+
+    __slots__ = ("key", "value", "prev", "next")
+
+    def __init__(self, key: K, value: V) -> None:
+        self.key: K = key
+        self.value: V = value
+        self.prev: Optional["_Node[K, V]"] = None
+        self.next: Optional["_Node[K, V]"] = None
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f

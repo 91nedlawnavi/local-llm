@@ -1,0 +1,1 @@
+The user wants an explanation of how to design a Python inventory reconciliation program for these records. They gave 40 records (Item 000 through Item 039), each with recorded units and moved units. They want data

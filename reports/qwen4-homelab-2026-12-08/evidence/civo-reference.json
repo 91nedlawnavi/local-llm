@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-05",
+  "host": "Civo EPYC Genoa VPS",
+  "host_vcpus": 8,
+  "runtime": "ik_llama.cpp",
+  "device": "CPU",
+  "target": "Qwen4-35B-A3B-Uncensored-i1-Q5_K_M.gguf",
+  "requested_mtp_depth": 2,
+  "blas_on_peak_trial": null,
+  "separate_stock_build": {
+    "runtime": "llama.cpp v1.1.1",
+    "commit": "1579b02545274244eb159d204218d8dfab37baf0",
+    "ggml_blas": false,
+    "ggml_rpc": true
+  },
+  "samples": [
+    {
+      "prompt_tokens": 512,
+      "output_tokens": 128,
+      "prefill_tokens_per_second": 287.86,
+      "decode_tokens_per_second": 74.91,
+      "draft_tokens": 96,
+      "accepted_draft_tokens": 83
+    },
+    {
+      "prompt_tokens": 4096,
+      "decode_tokens_per_second": 57.6
+    }
+  ],
+  "source": "Historical Civo benchmark logs transcribed into the local report"
+}

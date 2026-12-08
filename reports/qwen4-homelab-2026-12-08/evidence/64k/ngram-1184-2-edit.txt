@@ -1,0 +1,14 @@
+```python
+def station_00(value: float) -> float:
+    return round(value * 1.00, 2)
+
+def station_01(value: float) -> float:
+    return round(value * 1.01, 2)
+
+def station_02(value: float) -> float:
+    return round(value * 1.02, 2)
+
+def station_03(value: float) -> float:
+    return round(value * 1.03, 2)
+
+def station_04(value: float) -> float:

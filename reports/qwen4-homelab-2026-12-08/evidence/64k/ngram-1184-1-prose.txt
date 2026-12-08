@@ -1,0 +1,3 @@
+The phenomenon of the sky appearing blue is primarily a result of a physics principle known as Rayleigh scattering. To understand this, we must look at the composition of sunlight. Although our eyes perceive sunlight as white, it is actually a mixture of all the colors of the rainbow, each traveling as a wave with a different length. Red and orange light have long wavelengths, while blue and violet light have short, choppy wavelengths. As this sunlight reaches Earth, it encounters the atmosphere, which is filled with gas molecules like nitrogen and oxygen.
+
+When sunlight strikes these gas molecules, the light is scattered in every direction. However, this scattering is

@@ -1,0 +1,31 @@
+[0/2] Re-checking globbed directories...
+[1/60] Performing build step for 'vulkan-shaders-gen'
+ninja: no work to do.
+[2/60] Performing install step for 'vulkan-shaders-gen'
+-- Up-to-date: /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/Release/./vulkan-shaders-gen
+[3/60] Completed 'vulkan-shaders-gen'
+[4/60] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[5/60] Provisioning UI assets
+-- UI: HF stamp matches 'ggml-org/llama-ui|latest', skipping HF fetch
+-- UI: assets unchanged, skipping embedding
+[6/57] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[7/57] Linking CXX shared library bin/libggml.so.1.2.0
+[8/57] Creating library symlink bin/libggml.so.1 bin/libggml.so
+[9/57] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o
+FAILED: src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o 
+/usr/bin/c++ -DGGML_BACKEND_SHARED -DGGML_SHARED -DGGML_USE_CPU -DGGML_USE_VULKAN -DLLAMA_BUILD -DLLAMA_SHARED -Dllama_EXPORTS -I/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/. -I/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/src -I/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/../include -I/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/ggml/src/../include -O3 -DNDEBUG -fPIC -Wmissing-declarations -Wmissing-noreturn -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wno-array-bounds -Wextra-semi -MD -MT src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o -MF src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o.d -o src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o -c /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx
+In file included from /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx:13:
+/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/models/qwen4exp.cpp: In member function ‘ggml_tensor* llama_model_qwen4exp::graph::build_attn_qsa_sparse(llm_graph_input_attn_kv*, const llama_memory_hybrid_idx_context*, llama_model_qwen4exp::llm_graph_input_kpool*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, float, int)’:
+/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/models/qwen4exp.cpp:1256:43: error: no matching function for call to ‘llama_model_qwen4exp::graph::build_attn_mha(ggml_tensor*&, ggml_tensor*&, ggml_tensor*&, std::nullptr_t, ggml_tensor*&, std::nullptr_t, std::nullptr_t, std::nullptr_t, int, float&, int&)’
+ 1256 |         ggml_tensor * att = build_attn_mha(q_c, k_sel, v_sel, nullptr, m_sel, nullptr, nullptr, nullptr, 0, kq_scale, il);
+      |                             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/./llama-model.h:5,
+                 from /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/models/models.h:3,
+                 from /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/models/qwen3tts.cpp:1,
+                 from /home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/build/src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx:4:
+/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/./llama-graph.h:1363:19: note: candidate: ‘ggml_tensor* llm_graph_context::build_attn_mha(ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, ggml_tensor*, int64_t, float, int, ggml_tensor*, ggml_tensor*) const’
+ 1363 |     ggml_tensor * build_attn_mha(
+      |                   ^~~~~~~~~~~~~~
+/home/USER/.codex/worktrees/qwen4-dflash2/llama.cpp/src/./llama-graph.h:1363:19: note:   candidate expects 14 arguments, 11 provided
+[10/57] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_11_cxx.cxx.o
+ninja: build stopped: subcommand failed.

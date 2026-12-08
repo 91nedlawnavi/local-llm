@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+unit=qwen4-homelab.service
+unit_file=/home/USER/.config/systemd/user/$unit
+if systemctl --user is-active --quiet "$unit"; then
+    if slots=$(curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18891/slots 2>/dev/null); then
+        python3 -c 'import json,sys; assert not any(x["is_processing"] for x in json.load(sys.stdin)), "slot busy"' <<< "$slots"
+    fi
+    systemctl --user stop "$unit"
+fi
+install -m 0644 "$1" "$unit_file"
+systemd-analyze --user verify "$unit_file"
+systemctl --user daemon-reload
+systemctl --user start "$unit"
+for ((attempt=0; attempt<180; ++attempt)); do
+    if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18891/health >/dev/null 2>&1; then
+        systemctl --user show "$unit" -p MainPID --value
+        exit
+    fi
+    if ! systemctl --user is-active --quiet "$unit"; then break; fi
+    sleep 1
+done
+journalctl --user -u "$unit" -n 45 --no-pager -o cat >&2
+exit 1

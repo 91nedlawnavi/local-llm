@@ -1,0 +1,14 @@
+```python
+"""Least Recently Used (LRU) cache.
+
+Implements a fixed-capacity cache using a doubly linked list plus a hash map,
+giving O(1) ``get`` and ``put`` operations.
+
+The linked list is ordered from most recently used (head) to least recently
+used (tail). Eviction always removes the tail node.
+"""
+
+from __future__ import annotations
+
+import unittest
+from typing import Generic, Hashable

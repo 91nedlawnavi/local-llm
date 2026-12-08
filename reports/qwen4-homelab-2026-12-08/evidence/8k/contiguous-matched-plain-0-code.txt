@@ -1,0 +1,16 @@
+```python
+"""An LRU (Least Recently Used) cache implemented with a doubly linked list and a hash map.
+
+Both ``get`` and ``put`` operate in O(1) average time.
+"""
+
+from __future__ import annotations
+
+import unittest
+from typing import Generic, Hashable, Iterator, Optional, TypeVar
+
+K = TypeVar("K", bound=Hashable)
+V = TypeVar("V")
+
+
+class _Node(Generic
