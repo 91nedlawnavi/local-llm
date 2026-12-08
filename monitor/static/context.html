@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local LLM · Context</title>
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script src="/dashboard/context.js" defer></script>
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-card">
+      <h1>Unlock context control</h1>
+      <p>Enter your singular API key to inspect and clear KV cache slots.</p>
+      <form id="auth-form" autocomplete="off">
+        <label for="auth-key">API key</label>
+        <input id="auth-key" type="password" placeholder="sk-llm-..." required>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+        <button id="auth-submit" type="submit">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Local LLM</span>
+      <nav class="nav" aria-label="Dashboard">
+        <a href="/dashboard">Overview</a>
+        <a href="/dashboard/context" aria-current="page">Context</a>
+        <a href="/llama/" target="_blank" rel="noopener noreferrer">Llama UI ↗</a>
+      </nav>
+      <div class="topbar-right">
+        <span id="connection" class="status" data-state="loading" role="status">Connecting</span>
+        <button id="lock-btn" type="button" class="compact" hidden>Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-header">
+      <div>
+        <h1>Context &amp; KV cache</h1>
+        <p id="ctx-model" class="muted">Checking model slots…</p>
+      </div>
+      <div class="page-header-actions">
+        <button id="refresh-slots" type="button" class="compact">Refresh</button>
+        <button id="clear-all" type="button" class="compact danger" disabled>Clear all idle</button>
+      </div>
+    </div>
+
+    <p id="ctx-feedback" class="success-msg" role="status" hidden></p>
+    <p id="ctx-error" class="error" role="alert" hidden></p>
+
+    <div class="panel summary-strip">
+      <div class="summary-cell">
+        <div class="summary-label">Cache occupancy</div>
+        <div id="sum-occupancy" class="summary-val">–</div>
+        <div class="meter" aria-hidden="true"><div id="sum-bar" class="meter-fill"></div></div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Slots</div>
+        <div id="sum-slots" class="summary-val">–</div>
+        <div id="sum-slots-sub" class="summary-sub">–</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Throughput</div>
+        <div id="sum-tps" class="summary-val">–</div>
+        <div id="sum-tps-sub" class="summary-sub">Prompt / decode</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Model state</div>
+        <div id="sum-state" class="summary-val">–</div>
+        <div id="sum-spec" class="summary-sub">–</div>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="slots-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="slots-heading">Session slots</h2>
+          <p class="muted">Cached prompt tokens held in KV memory. Clear any idle slot to free context buildup between harnesses.</p>
+        </div>
+        <span class="muted">Updates every 2 s</span>
+      </div>
+
+      <div class="panel table-wrap">
+        <table class="data-table" id="slots-table" hidden>
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>State</th>
+              <th>Cached context</th>
+              <th class="num">Decoded</th>
+              <th class="num">Temp</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="slots-body"></tbody>
+        </table>
+        <div id="slots-empty" class="empty-state">
+          <p id="slots-empty-text">Waiting for model server…</p>
+          <p><a href="/dashboard">Return to Overview</a> to start or inspect the GGUF runner.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="activity-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="activity-heading">Recent harness &amp; API requests</h2>
+          <p class="muted">Live traffic across <code>/v1</code> and <code>/llama</code> (metadata only, no prompt content stored).</p>
+        </div>
+      </div>
+
+      <div class="panel table-wrap">
+        <table class="data-table" id="activity-table" hidden>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Source</th>
+              <th>Route</th>
+              <th>Status</th>
+              <th class="num">Duration</th>
+            </tr>
+          </thead>
+          <tbody id="activity-body"></tbody>
+        </table>
+        <div id="activity-empty" class="empty-state">
+          <p>No inference requests recorded since dashboard startup.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

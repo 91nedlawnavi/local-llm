@@ -1,11 +1,11 @@
-# Dashboard, runner, and remote access
+# Dashboard, context control, runner, and remote access
 
-Run the monitor on the Linux machine whose hardware you want to see. Python
+Run the monitor on the Linux machine whose hardware you want to inspect. Python
 3.10+ serves the dashboard without third-party Python packages. Install
 `llama-server` to use the GGUF runner. The monitor checks
-`./llama.cpp/build/bin/llama-server` (in this repository), then
+`~/.local/opt/qwen4-llama-197fb06/llama-server`, `./llama.cpp/build/bin/llama-server`,
 `~/llama.cpp/build/bin/llama-server`, and then `PATH`. Use
-`--llama-server /path/to/llama-server` to select a different build.
+`--llama-server /path/to/llama-server` to select a specific build.
 
 ## Run locally
 
@@ -15,92 +15,90 @@ From the repository root:
 python3 monitor/server.py
 ```
 
-The model picker scans `~/models` and supports complete split GGUF models.
-Use `--models-dir /path/to/models` to include another directory. Set GPU layers
-to zero for CPU-only inference. The runner controls one model process and
-stops it on a normal dashboard shutdown. It also lists other local
-`llama-server` processes for visibility.
+Or with a singular interchangeable API key protecting all routes:
 
-Select `Ornith-1.5-35B-A3B-CRACK-Q5_K_M.gguf` to use the Vulkan presets when
-`llama-server` supports `--moe-cache-mib`. The 16K speed preset requests a
-2,352 MiB expert cache and the 64K preset requests 2,080 MiB (both tuned for a
-headless RX 6500 XT at ~4,000 MiB VRAM under load).
+```sh
+python3 monitor/server.py --api-key-file ~/.config/local-llm/api.key
+```
 
-The hardware dashboard samples every two seconds and holds two minutes of
-utilization history in memory. AMD GPU readings come from the driver. CPU and
-DRAM power readings depend on readable Linux RAPL counters. Wall power
-requires a separate meter.
+The model picker scans `~/models` and supports complete split GGUF models
+(sidecar `mmproj`, `dflash2`, and `mtp-` files are kept out of the base model
+list and attached automatically by matching presets). Use
+`--models-dir /path/to/models` to include another directory.
 
-## Addresses and access
+### Tuned presets
 
-| Access | Dashboard | Runner API base URL |
-| --- | --- | --- |
-| Local | `http://127.0.0.1:8790` | `http://127.0.0.1:8791/v1` |
-| Tailscale HTTPS | `https://<MagicDNS hostname>:8790` | `https://<MagicDNS hostname>:8791/v1` |
-| Direct tailnet IP | `http://<Tailscale IPv4>:8789` | `http://<Tailscale IPv4>:8788/v1` |
+- **`qwen4-64k`** (`Qwen4-35B-A3B-Q4_K_M.gguf` + sibling `Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf`):
+  65,536 context tokens, Vulkan hybrid offload, 992 MiB MoE expert cache
+  (`--moe-cache-cpu-share 0.98`), Q4_0 KV cache, DFlash2 + n-gram speculative
+  decoding, `--poll 100`. Verified at ~3,993 MiB VRAM with 0 KiB eviction and
+  0 swap on a headless RX 6500 XT 4 GiB.
+- **`ornith-q5-16k` / `ornith-q5-64k`** (`Ornith-1.5-35B-A3B-CRACK-Q5_K_M.gguf`):
+  Vulkan MoE expert-cache presets requesting 2,352 MiB (16K) or 2,080 MiB (64K).
 
-Both local listeners bind to loopback. The runner API and the llama.cpp chat
-UI are available once a model is ready. Use `--port` and `--model-port` if
-the defaults are occupied.
+Pass `--autostart-preset qwen4-64k` to launch the model automatically when the
+dashboard starts (used by headless `homelab-mode inference`).
+
+## Single-host routes
+
+All surfaces are served from one HTTP listener (default `127.0.0.1:8790`),
+keeping `llama-server` strictly bound to loopback (`127.0.0.1:8791`):
+
+| Route | Purpose |
+| --- | --- |
+| `/dashboard` | Hardware telemetry (CPU, GPU, RAM, power, fans), GGUF runner, endpoints, and API key rotation |
+| `/dashboard/context` | Live KV cache / slot occupancy monitor, per-slot **Clear context** button, **Clear all idle**, and recent harness/API request activity |
+| `/llama/` | Built-in `llama.cpp` LlamaUI chat interface (proxied to loopback `llama-server`) |
+| `/v1` | OpenAI-compatible API (`GET /v1/models`, `POST /v1/chat/completions`, etc.) |
+
+Visiting `/` redirects to `/dashboard`.
+
+### Context & KV cache clearing
+
+When `llama-server` supports `--slot-save-path`, the runner automatically creates
+a private runtime slot directory so `/dashboard/context` can erase any idle
+slot's KV cache via `POST /slots/<id>?action=erase`. Generating slots are guarded
+against mid-response erasure (`409 Conflict`).
+
+### Singular API key
+
+When `--api-key-file /path/to/api.key` is provided:
+
+- One key protects `/dashboard`, `/dashboard/context`, `/llama/`, and `/v1/*`.
+- Browsers unlock once via the dashboard key gate (`HttpOnly; SameSite=Strict`
+  HMAC session cookie); API clients pass `Authorization: Bearer <key>` or
+  `X-Api-Key: <key>`.
+- Replacing the key (either by editing the file or via the inline key control on
+  `/dashboard`) takes effect **immediately across all routes** without reloading
+  the model, and invalidates prior browser sessions.
+- Loopback `llama-server` is locked down with an ephemeral per-process internal
+  key injected only by the monitor proxy.
+
+## Remote access
 
 ### SSH
 
-Forward both local ports from your client, then use the local addresses in
-the table.
+Forward port `8790` from your client and open `http://127.0.0.1:8790/dashboard`:
 
 ```sh
-ssh -N -L 8790:127.0.0.1:8790 -L 8791:127.0.0.1:8791 user@host
+ssh -N -L 8790:127.0.0.1:8790 user@192.0.2.10
 ```
 
-### Tailscale
+### Tailscale Serve (single persistent domain)
 
-For HTTPS, start the monitor with `--tailnet-host <your MagicDNS hostname>`.
+Start the monitor with `--tailnet-host <your-node.ts.net>` so it accepts the
+bare HTTPS origin `https://<your-node.ts.net>`:
 
 ```sh
-tailscale serve --bg --https=8790 http://127.0.0.1:8790
-tailscale serve --bg --https=8791 http://127.0.0.1:8790
+tailscale serve --bg --https=443 http://127.0.0.1:8790
 ```
 
-For direct IP access, start it with `--tailnet-ip "$(tailscale ip -4)"`. This
-uses HTTP inside the encrypted tailnet and avoids a hostname lookup.
+Then every route lives cleanly on one domain:
 
-```sh
-tailscale serve --bg --tcp=8789 tcp://127.0.0.1:8790
-tailscale serve --bg --tcp=8788 tcp://127.0.0.1:8790
-```
-
-Both Tailscale paths go through the monitor, which routes model requests to
-the local runner. If you customize the local ports, set the Serve target to
-the dashboard port and keep each external port aligned with the monitor's
-HTTPS or direct IP configuration.
-
-## Connect a client
-
-Set the client's OpenAI-compatible base URL to one of the runner addresses
-above. Use the model ID returned by `GET /v1/models`, then send messages to
-`POST /v1/chat/completions`.
-
-To show a separate no-key chat service in the dashboard, start the monitor
-with `--api-base-url <base URL ending in /v1>`. The dashboard checks its model
-listing and displays the address, model ID, and availability. The separate
-service controls its own model lifecycle.
-
-### Public HTTPS proxy
-
-The optional [Nginx template](../deploy/nginx/public-api.conf) serves model discovery
-and chat completions on loopback port `8792`. Substitute `LLAMA_UPSTREAM`
-with the serving llama.cpp host and port and run Nginx using the rendered
-configuration. The proxy accepts requests up to 4 MiB.
-
-With Tailscale Funnel enabled, mount the proxy under a dedicated path:
-
-```sh
-tailscale funnel --bg --https=443 --set-path=/local-llm http://127.0.0.1:8792
-```
-
-Clients use `https://<Funnel hostname>/local-llm/v1` as their base URL. Funnel
-makes this no-key endpoint reachable from the internet. Provide the same
-base URL with `--api-base-url` to display it in the dashboard.
+- `https://<your-node.ts.net>/dashboard`
+- `https://<your-node.ts.net>/dashboard/context`
+- `https://<your-node.ts.net>/llama/`
+- `https://<your-node.ts.net>/v1`
 
 ## Intel CPU and DRAM power
 

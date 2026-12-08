@@ -22,14 +22,18 @@ in system RAM and a small expert cache on the GPU (see the presets below).
 
 ## What's inside
 
-- **Dashboard** — live CPU, GPU, RAM, temperature, fan, and power readings
-  with two minutes of history.
-- **GGUF runner** — pick a model from `~/models`, set context, threads, and GPU
-  layers, and start or stop one `llama-server` from the browser. Includes
-  Vulkan expert-cache presets for Ornith 1.5 35B-A3B Q5_K_M (16K speed, 64K
-  context).
-- **API access** — the runner serves a chat UI and `/v1` API on loopback;
-  reach it over SSH, Tailscale Serve, or an optional Nginx + Funnel proxy.
+- **Dashboard (`/dashboard`)** — live CPU, GPU, RAM, temperature, fan, and
+  power readings with two minutes of history, plus inline API key management.
+- **Context control (`/dashboard/context`)** — monitor KV cache buildup across
+  session slots, track recent harness/API traffic, and clear any idle slot's
+  context on demand.
+- **GGUF runner** — pick a model from `~/models`, set context, threads, GPU
+  layers, and parallel slots, and start or stop one `llama-server` from the
+  browser. Includes tuned Vulkan expert-cache presets for Qwen4-35B-A3B Q4_K_M
+  (64K + DFlash2) and Ornith 1.5 35B-A3B Q5_K_M (16K speed, 64K context).
+- **Unified single-domain routes & singular API key** — `/dashboard`,
+  `/dashboard/context`, `/llama/` (LlamaUI), and `/v1` (OpenAI-compatible API)
+  share one listener and one hot-reloadable `--api-key-file`.
 - **RAPL power sampler** — optional root service that publishes Intel CPU and
   DRAM watts to the unprivileged dashboard.
 
@@ -46,8 +50,9 @@ cmake --build llama.cpp/build --target llama-server -j
 python3 monitor/server.py
 ```
 
-Open <http://127.0.0.1:8790/>, choose a GGUF, and press **Start model**. Once
-it is ready, point any OpenAI-compatible client at `http://127.0.0.1:8791/v1`.
+Open <http://127.0.0.1:8790/dashboard>, choose a GGUF, and press **Start model**.
+Once ready, open LlamaUI at `/llama/`, monitor KV cache at `/dashboard/context`,
+and point any OpenAI-compatible client at `http://127.0.0.1:8790/v1`.
 
 ## Qwen4 64K on the RX 6500 XT
 
@@ -64,7 +69,7 @@ zero VRAM eviction). The 8K tuning, OpenBLAS and Civo comparison, follow-up
 
 ```
 monitor/          dashboard server, telemetry, tests
-  static/         index.html, style.css, app.js
+  static/         index.html, context.html, style.css, app.js, context.js
 deploy/
   rapl/           root RAPL power sampler + systemd unit
   nginx/          optional public API proxy template
@@ -76,6 +81,7 @@ docs/dashboard.md runner options, Tailscale/SSH access, proxy, RAPL setup
 ```sh
 python3 -m unittest discover -s monitor
 node --check monitor/static/app.js
+node --check monitor/static/context.js
 python3 -m py_compile monitor/*.py deploy/rapl/*.py
 ```
 
